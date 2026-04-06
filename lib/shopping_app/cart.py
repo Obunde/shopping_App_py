@@ -1,5 +1,6 @@
 class Cart:
     from item_manager import show_items
+    from ownable import set_owner
 
     def __init__(self, owner):
         self.set_owner(owner)
@@ -19,13 +20,28 @@ class Cart:
 
     def check_out(self):
         if self.owner.wallet.balance < self.total_amount():
-            pass    # check_outメソッドをコーディングする際はpassは削除してください。
-        # 要件
-        #   - カートの中身（Cart#items）のすべてのアイテムの購入金額が、カートのオーナーのウォレットからアイテムのオーナーのウォレットに移されること。
-        #   - カートの中身（Cart#items）のすべてのアイテムのオーナー権限が、カートのオーナーに移されること。
-        #   - カートの中身（Cart#items）が空になること。
-        # ヒント
-        #   - カートのオーナーのウォレット ==> self.owner.wallet
-        #   - アイテムのオーナーのウォレット ==> item.owner.wallet
-        #   - お金が移されるということ ==> (？)のウォレットからその分を引き出して、(？)のウォレットにその分を入金するということ
-        #   - アイテムのオーナー権限がカートのオーナーに移されること ==> オーナーの書き換え（item.owner = ?）
+            print("Not enough balance in the wallet.")
+            return
+
+        for item in self.items:
+            price = item.price
+
+            paid_amount = self.owner.wallet.withdraw(price)
+            if paid_amount:
+                item.owner.wallet.deposit(paid_amount)
+
+            item.set_owner(self.owner)
+
+        self.items = []
+               # Remove this pass when implementing the check_out method.
+        # Requirements
+        #   - The purchase amount for all items in the cart (Cart#items) must be transferred
+        #     from the cart owner's wallet to each item's owner's wallet.
+        #   - Ownership of all items in the cart (Cart#items) must be transferred to the cart owner.
+        #   - The cart contents (Cart#items) must become empty.
+        # Hints
+        #   - Cart owner's wallet ==> self.owner.wallet
+        #   - Item owner's wallet ==> item.owner.wallet
+        #   - "Money is transferred" means: withdraw that amount from one wallet
+        #     and deposit that amount into another wallet.
+        #   - Transferring item ownership to the cart owner ==> rewrite the owner (item.owner = ?)
